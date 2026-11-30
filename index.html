@@ -61,6 +61,9 @@ button{box-shadow:0 4px 0 var(--ink);transition:transform .08s}button:active:not
 .tl .ap{font-size:clamp(28px,8.5vw,42px);font-weight:800;align-self:center}
 .phint{min-height:32px;text-align:center;font-weight:800;font-size:22px;margin:4px 0}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tl button.t{color:hsl(var(--h),90%,86%);background:hsl(var(--h),45%,24%);border-color:hsl(var(--h),60%,60%);box-shadow:0 3px 0 hsl(var(--h),60%,60%)}}
+.sy.on button.t{transform:translateY(-5px) scale(1.12);background:hsl(var(--h),90%,68%)}
+.tl button.t{transition:transform .12s,background .12s}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sy.on button.t{background:hsl(var(--h),55%,40%)}}
 </style></head><body><div id="spd"><span>語速</span><button data-v="n">🐰 正常</button><button data-v="s">🐢 慢</button><button data-v="x">🐌 更慢</button></div><main id="app"></main>
 <script>
 var raw=[
@@ -115,7 +118,7 @@ function week(i){st.w=i;A.innerHTML=bk('weeks()')+'<h2>第 '+(i+1)+' 週</h2><di
 var D=['8/31','9/7','9/14','9/21','9/28','10/5','10/12','10/19','10/26','11/2'];
 function weeks(){var n=W.length-1,h=bk('home()')+'<h2>選擇週次</h2><button class="feat" onclick="week('+n+')"><span class="tag">本週</span><b>第 '+WN[n]+' 週</b><small>'+D[n]+' 起</small><div class="chips">'+W[n].map(function(w){return '<i>'+esc(w.e)+'</i>'}).join('')+'</div></button><h3>以前的週次</h3><div class="grid ol">';for(var i=n-1;i>=0;i--){h+='<button class="c'+(i%5)+'" onclick="week('+i+')"><b>第 '+WN[i]+' 週</b><small>'+D[i]+' 起</small></button>'}A.innerHTML=h+'</div>'}
 function week(i){st.w=i;var l=W[i],hot=i==W.length-1,h=bk('weeks()')+'<h2>第 '+WN[i]+' 週'+(hot?' <span class="tag">本週</span>':'')+'</h2><p class="sub">'+D[i]+' 起 · 點單字看意思、聽發音和句子</p><div class="grid wd">';l.forEach(function(w,k){h+='<button class="wc'+(hot?' hot':'')+'" onclick="learn('+k+')"><span>'+esc(w.e)+'</span><small>'+w.z+'</small></button>'});h+='</div><h2>練習</h2><div class="grid mn pr"><button class="c1" onclick="spell(0)"><span>✏️</span>拼字</button><button class="c2" onclick="sent(0)"><span>🧩</span>造句</button>'+(T[i]?'<button class="c3" onclick="story(0)"><span>📚</span>短文</button>':'')+'</div>';A.innerHTML=h}
-function learn(k){var l=W[st.w],w=l[k],s=S[w.e]?S[w.e].replace(/[\[\]]/g,''):'';A.innerHTML=bk('week('+st.w+')')+'<div class="card" id="lc"><div class="w">'+esc(w.e)+'</div>'+phHTML(w.e)+'<div class="phint" id="phh"></div><div class="zh">'+w.z+'</div>'+(s?'<p class="sent">'+esc(s)+'</p>':'')+'<button class="big b" id="pw">🔊 聽單字</button>'+phCtl()+(s?'<button class="big" id="ps">🔊 聽句子</button>':'')+'</div><div class="row"><button '+(k?'':'disabled')+' onclick="learn('+(k-1)+')">← 上一個</button><span>'+(k+1)+' / '+l.length+'</span><button '+(k<l.length-1?'':'disabled')+' onclick="learn('+(k+1)+')">下一個 →</button></div>';phBind(document.getElementById('lc'),w.e);document.getElementById('pw').onclick=function(){say(w.e)};var ps=document.getElementById('ps');if(ps)ps.onclick=function(){say(s)};say(w.e)}
+function learn(k){var l=W[st.w],w=l[k],s=S[w.e]?S[w.e].replace(/[\[\]]/g,''):'';A.innerHTML=bk('week('+st.w+')')+'<div class="card" id="lc"><div class="w">'+esc(w.e)+'</div>'+phHTML(w.e)+'<div class="phint" id="phh"></div><div class="zh">'+w.z+'</div>'+(s?'<p class="sent">'+esc(s)+'</p>':'')+'<button class="big b" id="pw">🔊 聽單字</button>'+phCtl()+(s?'<button class="big" id="ps">🔊 聽句子</button>':'')+'</div><div class="row"><button '+(k?'':'disabled')+' onclick="learn('+(k-1)+')">← 上一個</button><span>'+(k+1)+' / '+l.length+'</span><button '+(k<l.length-1?'':'disabled')+' onclick="learn('+(k+1)+')">下一個 →</button></div>';phBind(document.getElementById('lc'),w.e);document.getElementById('pw').onclick=function(){say(w.e)};var ps=document.getElementById('ps');if(ps)ps.onclick=function(){say(s)}}
 /* ===== 拆音模組：一段音一種顏色 ===== */
 var HUES=[355,28,145,210,270,175];
 var L1={a:['ah','apple'],b:['buh','ball'],c:['kuh','cat'],d:['duh','dog'],e:['eh','egg'],f:['fuh','fish'],g:['guh','goat'],h:['huh','hat'],i:['ih','igloo'],j:['juh','jam'],k:['kuh','kite'],l:['luh','lion'],m:['muh','moon'],n:['nuh','nose'],o:['ah','octopus'],p:['puh','pig'],q:['kwuh','queen'],r:['ruh','rabbit'],s:['suh','sun'],t:['tuh','tiger'],u:['uh','umbrella'],v:['vuh','van'],w:['wuh','web'],x:['ks','box'],y:['yuh','yellow'],z:['zuh','zebra']};
@@ -126,14 +129,24 @@ var PR={};
 function units(p){var r=[],i=0,m;while(i<p.length){m=DG.filter(function(d){return p.substr(i,d.length)==d})[0];if(m){r.push(m);i+=m.length}else{r.push(p.charAt(i));i++}}return r}
 function phTok(e){return String(e).split(/\s+/).filter(Boolean).map(function(t){var k=t.toLowerCase().replace(/[^a-z’]/g,''),v=PR[k],parts=[k],rs=null;if(v){var a=v.split('|');parts=a[0].split('-');rs=a[1].split('-');if(rs.length!=parts.length)rs=null}return{parts:parts,rs:rs,cap:/^[A-Z]/.test(t)}})}
 function phHTML(e){var hc=0,h='<div class="ph">';phTok(e).forEach(function(t){h+='<div class="pw">';t.parts.forEach(function(p,i){var hue=HUES[hc++%HUES.length],first=true;h+='<div class="sy" style="--h:'+hue+'"><div class="tl">';units(p).forEach(function(u){var show=(i==0&&first&&t.cap)?u.charAt(0).toUpperCase()+u.slice(1):u;first=false;h+=(u=='’'?'<span class="ap">’</span>':'<button class="t" data-u="'+u+'">'+show+'</button>')});h+='</div>';h+='</div>'});h+='</div>'});return h+'</div>'}
-function phCtl(){return '<div class="row"><button data-a="sy">✂️ 分段唸</button></div>'}
+function phCtl(){return '<div class="row"><button data-a="sy">🐢 慢慢唸</button></div>'}
 var pTok=0;
 function pSeq(it){try{speechSynthesis.cancel();tok++;var my=++pTok,i=0;(function nx(){if(my!==pTok||i>=it.length)return;var x=it[i++],u=new SpeechSynthesisUtterance(x[0]);u.lang='en-US';u.rate=x[1]*MUL[LV];var g=x[2]||250;u.onend=u.onerror=function(){if(my===pTok)setTimeout(nx,g)};speechSynthesis.speak(u)})()}catch(e){}}
-var _say=say;say=function(t){pTok++;_say(t)};
+function phOff(box){(box||document).querySelectorAll('.sy.on').forEach(function(x){x.classList.remove('on')})}
+var _say=say;say=function(t){pTok++;phOff();_say(t)};
+var phDur={};
+function phSlow(box,e){var T=phTok(e),all=box.querySelectorAll('.sy'),text=T.map(function(t){return t.parts.join('')}).join(' '),r=.6*MUL[LV],key=text+'|'+LV,n=[],tot=0,timers=[],t0=0;
+T.forEach(function(t){t.parts.forEach(function(p){var c=Math.max(1,p.replace(/’/g,'').length);n.push(c);tot+=c})});
+var est=phDur[key]||(tot*95/r+300);
+try{speechSynthesis.cancel();tok++;var my=++pTok;phOff(box);
+var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;
+u.onstart=function(){if(my!==pTok)return;t0=Date.now();var acc=0;n.forEach(function(c,i){timers.push(setTimeout(function(){if(my!==pTok)return;phOff(box);if(all[i])all[i].classList.add('on')},est*acc/tot));acc+=c})};
+function fin(){timers.forEach(clearTimeout);if(my===pTok){if(t0)phDur[key]=Date.now()-t0;phOff(box)}}
+u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(x){}}
 function phBind(box,e){box.onclick=function(ev){var b=ev.target.closest('button');if(!b||!box.contains(b))return;var d=b.dataset,h=document.getElementById('phh'),T=phTok(e),q=[],S;
 if(d.u){S=L1[d.u]||G[d.u];if(S){if(h)h.textContent=d.u+' → '+S[0]+' → '+S[1];pSeq([[S[0],.7,200],[S[1],.8]])}}
 else if(d.s){pSeq([[d.s,.6]])}
-else if(d.a=='sy'){T.forEach(function(t){t.parts.forEach(function(p){q.push([p,.6,450])});if(t.parts.length>1)q.push([t.parts.join(''),.8,600])});pSeq(q)}
+else if(d.a=='sy'){phSlow(box,e)}
 else if(d.a=='bl'){T.forEach(function(t){t.parts.forEach(function(p){units(p).forEach(function(u){var S2=L1[u]||G[u];if(S2)q.push([S2[0],.7,200])});q.push([p,.6,450])});q.push([t.parts.join(''),.7,600])});pSeq(q)}}}
 
 function shf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
