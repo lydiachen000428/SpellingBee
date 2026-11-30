@@ -126,7 +126,7 @@ var PR={};
 function units(p){var r=[],i=0,m;while(i<p.length){m=DG.filter(function(d){return p.substr(i,d.length)==d})[0];if(m){r.push(m);i+=m.length}else{r.push(p.charAt(i));i++}}return r}
 function phTok(e){return String(e).split(/\s+/).filter(Boolean).map(function(t){var k=t.toLowerCase().replace(/[^a-z’]/g,''),v=PR[k],parts=[k],rs=null;if(v){var a=v.split('|');parts=a[0].split('-');rs=a[1].split('-');if(rs.length!=parts.length)rs=null}return{parts:parts,rs:rs,cap:/^[A-Z]/.test(t)}})}
 function phHTML(e){var hc=0,h='<div class="ph">';phTok(e).forEach(function(t){h+='<div class="pw">';t.parts.forEach(function(p,i){var hue=HUES[hc++%HUES.length],first=true;h+='<div class="sy" style="--h:'+hue+'"><div class="tl">';units(p).forEach(function(u){var show=(i==0&&first&&t.cap)?u.charAt(0).toUpperCase()+u.slice(1):u;first=false;h+=(u=='’'?'<span class="ap">’</span>':'<button class="t" data-u="'+u+'">'+show+'</button>')});h+='</div>';h+='</div>'});h+='</div>'});return h+'</div>'}
-function phCtl(){return '<div class="row"><button data-a="sy">✂️ 分段唸</button><button data-a="bl">🧩 拆音拼讀</button></div>'}
+function phCtl(){return '<div class="row"><button data-a="sy">✂️ 分段唸</button></div>'}
 var pTok=0;
 function pSeq(it){try{speechSynthesis.cancel();tok++;var my=++pTok,i=0;(function nx(){if(my!==pTok||i>=it.length)return;var x=it[i++],u=new SpeechSynthesisUtterance(x[0]);u.lang='en-US';u.rate=x[1]*MUL[LV];var g=x[2]||250;u.onend=u.onerror=function(){if(my===pTok)setTimeout(nx,g)};speechSynthesis.speak(u)})()}catch(e){}}
 var _say=say;say=function(t){pTok++;_say(t)};
