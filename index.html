@@ -87,11 +87,12 @@ var SB="favorite,bananas,chocolate,flowers,spider,Double Ten,crunchy,pride,era,c
 var A=document.getElementById("app"),st={};
 function norm(s){return s.toLowerCase().replace(/[^a-z]/g,"")}
 var LV=ld("spd"),MUL={n:1,s:.8,x:.65},GAP={n:500,s:800,x:1100},tok=0;if(!MUL[LV])LV="n";
-function say(t){try{speechSynthesis.cancel();var my=++tok,
+function say(t){try{var busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();var my=++tok,
 parts=(String(t).match(/[^.!?]+[.!?]*/g)||[String(t)]).map(function(x){return x.trim()}).filter(Boolean),
 base=parts.length>1?.65:(String(t).trim().split(/\s+/).length>2?.7:.8),r=base*MUL[LV],i=0;
-(function nx(){if(my!==tok||i>=parts.length)return;var u=new SpeechSynthesisUtterance(parts[i++]);u.lang="en-US";u.rate=r;
-u.onend=u.onerror=function(){if(my===tok&&i<parts.length)setTimeout(nx,GAP[LV])};speechSynthesis.speak(u)})()}catch(e){}}
+function go(){(function nx(){if(my!==tok||i>=parts.length)return;var u=new SpeechSynthesisUtterance(parts[i++]);u.lang="en-US";if(VOICE)u.voice=VOICE;u.rate=r;
+u.onend=u.onerror=function(){if(my===tok&&i<parts.length)setTimeout(nx,GAP[LV])};speechSynthesis.speak(u)})()}
+if(busy)setTimeout(function(){if(my===tok)go()},60);else go()}catch(e){}}
 function sv(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
@@ -119,6 +120,12 @@ var D=['8/31','9/7','9/14','9/21','9/28','10/5','10/12','10/19','10/26','11/2'];
 function weeks(){var n=W.length-1,h=bk('home()')+'<h2>選擇週次</h2><button class="feat" onclick="week('+n+')"><span class="tag">本週</span><b>第 '+WN[n]+' 週</b><small>'+D[n]+' 起</small><div class="chips">'+W[n].map(function(w){return '<i>'+esc(w.e)+'</i>'}).join('')+'</div></button><h3>以前的週次</h3><div class="grid ol">';for(var i=n-1;i>=0;i--){h+='<button class="c'+(i%5)+'" onclick="week('+i+')"><b>第 '+WN[i]+' 週</b><small>'+D[i]+' 起</small></button>'}A.innerHTML=h+'</div>'}
 function week(i){st.w=i;var l=W[i],hot=i==W.length-1,h=bk('weeks()')+'<h2>第 '+WN[i]+' 週'+(hot?' <span class="tag">本週</span>':'')+'</h2><p class="sub">'+D[i]+' 起 · 點單字看意思、聽發音和句子</p><div class="grid wd">';l.forEach(function(w,k){h+='<button class="wc'+(hot?' hot':'')+'" onclick="learn('+k+')"><span>'+esc(w.e)+'</span><small>'+w.z+'</small></button>'});h+='</div><h2>練習</h2><div class="grid mn pr"><button class="c1" onclick="spell(0)"><span>✏️</span>拼字</button><button class="c2" onclick="sent(0)"><span>🧩</span>造句</button>'+(T[i]?'<button class="c3" onclick="story(0)"><span>📚</span>短文</button>':'')+'</div>';A.innerHTML=h}
 function learn(k){var l=W[st.w],w=l[k],s=S[w.e]?S[w.e].replace(/[\[\]]/g,''):'';A.innerHTML=bk('week('+st.w+')')+'<div class="card" id="lc"><div class="w">'+esc(w.e)+'</div>'+phHTML(w.e)+'<div class="phint" id="phh"></div><div class="zh">'+w.z+'</div>'+(s?'<p class="sent">'+esc(s)+'</p>':'')+'<button class="big b" id="pw">🔊 聽單字</button>'+phCtl()+(s?'<button class="big" id="ps">🔊 聽句子</button>':'')+'</div><div class="row"><button '+(k?'':'disabled')+' onclick="learn('+(k-1)+')">← 上一個</button><span>'+(k+1)+' / '+l.length+'</span><button '+(k<l.length-1?'':'disabled')+' onclick="learn('+(k+1)+')">下一個 →</button></div>';phBind(document.getElementById('lc'),w.e);document.getElementById('pw').onclick=function(){say(w.e)};var ps=document.getElementById('ps');if(ps)ps.onclick=function(){say(s)}}
+/* 發音引擎：先載入語音、優先本機語音、第一次點擊時暖機 */
+var VOICE=null;
+function pickVoice(){try{var vs=speechSynthesis.getVoices().filter(function(v){return /^en[-_]US/i.test(v.lang)}),lc=vs.filter(function(v){return v.localService});VOICE=lc.filter(function(v){return /samantha|aria|jenny|zira|female|google us/i.test(v.name)})[0]||lc[0]||vs[0]||null}catch(e){}}
+try{pickVoice();speechSynthesis.addEventListener('voiceschanged',pickVoice)}catch(e){}
+var warmed=false;function warm(){if(warmed)return;warmed=true;try{pickVoice();var u=new SpeechSynthesisUtterance(' ');u.volume=0;if(VOICE)u.voice=VOICE;speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('pointerdown',warm,{once:true,passive:true});
 /* ===== 拆音模組：一段音一種顏色 ===== */
 var HUES=[355,28,145,210,270,175];
 var L1={a:['ah','apple'],b:['buh','ball'],c:['kuh','cat'],d:['duh','dog'],e:['eh','egg'],f:['fuh','fish'],g:['guh','goat'],h:['huh','hat'],i:['ih','igloo'],j:['juh','jam'],k:['kuh','kite'],l:['luh','lion'],m:['muh','moon'],n:['nuh','nose'],o:['ah','octopus'],p:['puh','pig'],q:['kwuh','queen'],r:['ruh','rabbit'],s:['suh','sun'],t:['tuh','tiger'],u:['uh','umbrella'],v:['vuh','van'],w:['wuh','web'],x:['ks','box'],y:['yuh','yellow'],z:['zuh','zebra']};
@@ -131,18 +138,18 @@ function phTok(e){return String(e).split(/\s+/).filter(Boolean).map(function(t){
 function phHTML(e){var hc=0,h='<div class="ph">';phTok(e).forEach(function(t){h+='<div class="pw">';t.parts.forEach(function(p,i){var hue=HUES[hc++%HUES.length],first=true;h+='<div class="sy" style="--h:'+hue+'"><div class="tl">';units(p).forEach(function(u){var show=(i==0&&first&&t.cap)?u.charAt(0).toUpperCase()+u.slice(1):u;first=false;h+=(u=='’'?'<span class="ap">’</span>':'<button class="t" data-u="'+u+'">'+show+'</button>')});h+='</div>';h+='</div>'});h+='</div>'});return h+'</div>'}
 function phCtl(){return '<div class="row"><button data-a="sy">🐢 慢慢唸</button></div>'}
 var pTok=0;
-function pSeq(it){try{speechSynthesis.cancel();tok++;var my=++pTok,i=0;(function nx(){if(my!==pTok||i>=it.length)return;var x=it[i++],u=new SpeechSynthesisUtterance(x[0]);u.lang='en-US';u.rate=x[1]*MUL[LV];var g=x[2]||250;u.onend=u.onerror=function(){if(my===pTok)setTimeout(nx,g)};speechSynthesis.speak(u)})()}catch(e){}}
+function pSeq(it){try{var busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();tok++;var my=++pTok,i=0;function go(){(function nx(){if(my!==pTok||i>=it.length)return;var x=it[i++],u=new SpeechSynthesisUtterance(x[0]);u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=x[1]*MUL[LV];var g=x[2]||250;u.onend=u.onerror=function(){if(my===pTok)setTimeout(nx,g)};speechSynthesis.speak(u)})()}if(busy)setTimeout(function(){if(my===pTok)go()},60);else go()}catch(e){}}
 function phOff(box){(box||document).querySelectorAll('.sy.on').forEach(function(x){x.classList.remove('on')})}
 var _say=say;say=function(t){pTok++;phOff();_say(t)};
 var phDur={};
 function phSlow(box,e){var T=phTok(e),all=box.querySelectorAll('.sy'),text=T.map(function(t){return t.parts.join('')}).join(' '),r=.6*MUL[LV],key=text+'|'+LV,n=[],tot=0,timers=[],t0=0;
 T.forEach(function(t){t.parts.forEach(function(p){var c=Math.max(1,p.replace(/’/g,'').length);n.push(c);tot+=c})});
 var est=phDur[key]||(tot*95/r+300);
-try{speechSynthesis.cancel();tok++;var my=++pTok;phOff(box);
-var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=r;
+try{var busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();tok++;var my=++pTok;phOff(box);
+var u=new SpeechSynthesisUtterance(text);u.lang='en-US';if(VOICE)u.voice=VOICE;u.rate=r;
 u.onstart=function(){if(my!==pTok)return;t0=Date.now();var acc=0;n.forEach(function(c,i){timers.push(setTimeout(function(){if(my!==pTok)return;phOff(box);if(all[i])all[i].classList.add('on')},est*acc/tot));acc+=c})};
 function fin(){timers.forEach(clearTimeout);if(my===pTok){if(t0)phDur[key]=Date.now()-t0;phOff(box)}}
-u.onend=fin;u.onerror=fin;speechSynthesis.speak(u)}catch(x){}}
+u.onend=fin;u.onerror=fin;if(busy)setTimeout(function(){if(my===pTok)speechSynthesis.speak(u)},60);else speechSynthesis.speak(u)}catch(x){}}
 function phBind(box,e){box.onclick=function(ev){var b=ev.target.closest('button');if(!b||!box.contains(b))return;var d=b.dataset,h=document.getElementById('phh'),T=phTok(e),q=[],S;
 if(d.u){S=L1[d.u]||G[d.u];if(S){if(h)h.textContent=d.u+' → '+S[0]+' → '+S[1];pSeq([[S[0],.7,200],[S[1],.8]])}}
 else if(d.s){pSeq([[d.s,.6]])}
